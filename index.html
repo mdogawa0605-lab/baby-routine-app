@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>タイニールーティン – 赤ちゃんスケジュールアプリ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Floating bubbles background -->
+  <div class="bubble-container" aria-hidden="true">
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+    <div class="bubble b4"></div>
+    <div class="bubble b5"></div>
+    <div class="bubble b6"></div>
+    <div class="bubble b7"></div>
+    <div class="bubble b8"></div>
+    <div class="bubble b9"></div>
+    <div class="bubble b10"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <h1>🌙 タイニールーティン</h1>
+  </header>
+
+  <!-- BABY PROFILE CARD (shown after onboarding) -->
+  <div id="baby-profile-card" class="baby-profile-card hidden" onclick="openProfile()">
+    <div class="bpc-avatar" id="bpc-avatar">👶</div>
+    <div class="bpc-info">
+      <div class="bpc-name" id="bpc-name">—</div>
+      <div class="bpc-age" id="bpc-age">—</div>
+    </div>
+    <div class="bpc-action">
+      <span>プロフィール</span>
+      <span class="bpc-chevron">›</span>
+    </div>
+  </div>
+
+  <!-- PROFILE PANEL (overlay) -->
+  <div id="profile-overlay" class="profile-overlay hidden">
+    <div class="profile-panel">
+      <div class="profile-panel-header">
+        <h2>赤ちゃんのプロフィール</h2>
+        <button onclick="closeProfile()">✕</button>
+      </div>
+
+      <!-- View mode -->
+      <div id="profile-view">
+        <div class="profile-avatar" id="profile-avatar">👶</div>
+        <div class="profile-name" id="profile-name-display"></div>
+        <div class="profile-age-display" id="profile-age-display"></div>
+        <div class="profile-info-grid" id="profile-info-grid"></div>
+        <button class="profile-edit-btn" onclick="enterProfileEdit()">✏️ 編集する</button>
+      </div>
+
+      <!-- Edit mode -->
+      <div id="profile-edit" class="hidden">
+        <div class="profile-form">
+          <div class="profile-field">
+            <label>赤ちゃんの名前</label>
+            <input type="text" id="pf-name" placeholder="例：さくら" />
+          </div>
+          <div class="profile-field">
+            <label>生年月日</label>
+            <input type="date" id="pf-birthdate" />
+          </div>
+          <div class="profile-field-row">
+            <div class="profile-field">
+              <label>性別</label>
+              <select id="pf-gender">
+                <option value="">未設定</option>
+                <option value="girl">女の子 👧</option>
+                <option value="boy">男の子 👦</option>
+              </select>
+            </div>
+            <div class="profile-field">
+              <label>血液型</label>
+              <select id="pf-blood">
+                <option value="">未設定</option>
+                <option value="A">A型</option>
+                <option value="B">B型</option>
+                <option value="O">O型</option>
+                <option value="AB">AB型</option>
+              </select>
+            </div>
+          </div>
+          <p class="profile-section-label">出生時の情報</p>
+          <div class="profile-field-row">
+            <div class="profile-field">
+              <label>出生体重</label>
+              <div class="profile-input-unit">
+                <input type="number" id="pf-birth-weight" placeholder="例：3.2" step="0.01" inputmode="decimal" />
+                <span>kg</span>
+              </div>
+            </div>
+            <div class="profile-field">
+              <label>出生身長</label>
+              <div class="profile-input-unit">
+                <input type="number" id="pf-birth-height" placeholder="例：49.5" step="0.1" inputmode="decimal" />
+                <span>cm</span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-field">
+            <label>頭囲（出生時）</label>
+            <div class="profile-input-unit">
+              <input type="number" id="pf-birth-head" placeholder="例：33.0" step="0.1" inputmode="decimal" />
+              <span>cm</span>
+            </div>
+          </div>
+          <div class="profile-field">
+            <label>メモ（アレルギー・特記事項など）</label>
+            <textarea id="pf-notes" placeholder="例：牛乳アレルギーあり" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="profile-edit-actions">
+          <button onclick="cancelProfileEdit()">キャンセル</button>
+          <button class="profile-save-btn" onclick="saveProfile()">保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    ⚠️ このアプリのスケジュールはジーナ・フォード著『ジーナ式 カリスマ・ナニーが教える赤ちゃんとおかあさんの快眠講座』を参考にしています。正確で完全なスケジュールは原著をご参照ください。赤ちゃんの様子に合わせて柔軟にご活用ください。
+  </div>
+
+  <!-- ONBOARDING: Baby Profile Setup -->
+  <section id="onboarding-section" class="card">
+    <div class="onboarding-welcome">
+      <div class="onboarding-emoji">🌙</div>
+      <h2>ようこそ！</h2>
+      <p>まず赤ちゃんの情報を登録しましょう。月齢は生年月日から自動で計算されます。</p>
+    </div>
+    <div class="profile-form">
+      <div class="profile-field">
+        <label>赤ちゃんの名前</label>
+        <input type="text" id="ob-name" placeholder="例：さくら" />
+      </div>
+      <div class="profile-field">
+        <label>生年月日 <span class="required">必須</span></label>
+        <input type="date" id="ob-birthdate" />
+      </div>
+      <div class="profile-field-row">
+        <div class="profile-field">
+          <label>性別</label>
+          <select id="ob-gender">
+            <option value="">未設定</option>
+            <option value="girl">女の子 👧</option>
+            <option value="boy">男の子 👦</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label>血液型</label>
+          <select id="ob-blood">
+            <option value="">未設定</option>
+            <option value="A">A型</option>
+            <option value="B">B型</option>
+            <option value="O">O型</option>
+            <option value="AB">AB型</option>
+          </select>
+        </div>
+      </div>
+      <p class="profile-section-label">出生時の情報（任意）</p>
+      <div class="profile-field-row">
+        <div class="profile-field">
+          <label>出生体重</label>
+          <div class="profile-input-unit">
+            <input type="number" id="ob-birth-weight" placeholder="3.2" step="0.01" inputmode="decimal" />
+            <span>kg</span>
+          </div>
+        </div>
+        <div class="profile-field">
+          <label>出生身長</label>
+          <div class="profile-input-unit">
+            <input type="number" id="ob-birth-height" placeholder="49.5" step="0.1" inputmode="decimal" />
+            <span>cm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="primary-btn" onclick="saveOnboarding()">はじめる →</button>
+  </section>
+
+  <!-- STEP 2: Schedule Display -->
+  <section id="schedule-section" class="card hidden">
+    <div class="section-header">
+      <h2 id="schedule-title">1日のスケジュール</h2>
+      <button id="back-to-tracker-btn" onclick="backToTracker()">← 記録に戻る</button>
+    </div>
+
+    <!-- Mode toggle -->
+    <div class="schedule-mode-bar" id="schedule-mode-bar">
+      <span class="gina-badge" id="gina-badge">⭐ ジーナ式（推奨）</span>
+      <button class="edit-schedule-btn" id="edit-schedule-btn" onclick="enterEditMode()">✏️ カスタマイズ</button>
+    </div>
+
+    <!-- View mode -->
+    <div id="schedule-list"></div>
+
+    <!-- Edit mode -->
+    <div id="schedule-edit" class="hidden">
+      <div id="edit-items-list"></div>
+      <button class="add-item-btn" onclick="addEditItem()">＋ 項目を追加</button>
+      <div class="edit-actions">
+        <button class="reset-schedule-btn" onclick="resetToGina()">↩ ジーナ式に戻す</button>
+        <button class="save-schedule-btn" onclick="saveCustomSchedule()">保存する</button>
+      </div>
+    </div>
+
+    <button id="export-cal-btn" class="calendar-btn" onclick="exportToCalendar()">📅 カレンダーに追加</button>
+    <button id="start-tracker-btn" class="primary-btn">今日の記録を始める</button>
+  </section>
+
+  <!-- STEP 3: Daily Tracker -->
+  <section id="tracker-section" class="card hidden">
+    <div class="section-header">
+      <div>
+        <h2 id="tracker-baby-name">今日の記録</h2>
+        <div class="tracker-age-label" id="tracker-age-label"></div>
+      </div>
+    </div>
+
+    <!-- Now/Next Schedule Card -->
+    <div id="now-next-card" class="now-next-card">
+      <div class="now-next-row" id="next-row">
+        <span class="now-next-badge next-badge">次</span>
+        <span class="now-next-icon" id="next-icon"></span>
+        <span class="now-next-text" id="next-text"></span>
+        <span class="now-next-time" id="next-time"></span>
+      </div>
+
+<button class="full-schedule-toggle" id="full-schedule-toggle" onclick="toggleFullSchedule()">スケジュール全体を見る ▼</button>
+      <div id="full-schedule-panel" class="full-schedule-panel hidden">
+        <div id="full-schedule-list"></div>
+        <button class="customize-from-tracker-btn" onclick="openCustomizeFromTracker()">✏️ スケジュールをカスタマイズ</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tracker-tabs">
+      <button class="tab-btn active" id="tab-btn-log"        onclick="switchTab('log')">📝 記録</button>
+      <button class="tab-btn"        id="tab-btn-growth"     onclick="switchTab('growth')">📏 成長</button>
+      <button class="tab-btn"        id="tab-btn-milestones" onclick="switchTab('milestones')">🌟 記念</button>
+      <button class="tab-btn"        id="tab-btn-vaccine"    onclick="switchTab('vaccine')">💉 ワクチン</button>
+    </div>
+
+    <!-- TAB: 記録 -->
+    <div id="tab-log" class="tab-content">
+      <div class="log-buttons">
+        <button class="log-btn feed-btn" onclick="showFeedChoice()">🍼 授乳</button>
+        <button class="log-btn nap-btn" onclick="logEvent('sleep')">😴 睡眠</button>
+        <button class="log-btn wake-btn" onclick="logEvent('wake')">☀️ 起床</button>
+      </div>
+
+      <!-- Diaper Buttons -->
+      <p class="section-sub">おむつ</p>
+      <div class="diaper-buttons">
+        <button class="diaper-btn wet-btn" onclick="logDiaper('wet')">💧 おしっこ</button>
+        <button class="diaper-btn poop-btn" onclick="logDiaper('poop')">💩 うんち</button>
+        <button class="diaper-btn both-btn" onclick="logDiaper('both')">両方</button>
+      </div>
+
+      <!-- Temperature -->
+      <p class="section-sub">その他</p>
+      <div class="diaper-buttons">
+        <button class="diaper-btn temp-btn" onclick="showTempInput()">🌡️ 体温</button>
+        <button class="diaper-btn bath-btn" onclick="logEvent('bath')">🛁 お風呂</button>
+      </div>
+
+      <!-- Temp Input Panel -->
+      <div id="temp-panel" class="ml-panel hidden">
+        <p class="ml-label">🌡️ 体温を入力</p>
+        <div class="ml-input-row">
+          <input type="number" id="temp-input" placeholder="例：36.8" min="34" max="42" step="0.1" inputmode="decimal" autocomplete="off" />
+          <span class="ml-unit">°C</span>
+        </div>
+        <div class="ml-actions">
+          <button onclick="cancelTempInput()">キャンセル</button>
+          <button class="ml-confirm-btn" onclick="confirmTemp()">記録する</button>
+        </div>
+      </div>
+
+      <!-- Feed Choice Panel -->
+      <div id="feed-choice-panel" class="feed-choice-panel hidden">
+        <p class="ml-label">授乳の種類を選んでください</p>
+        <div class="feed-type-btns">
+          <button class="feed-type-btn" onclick="startBreastfeed()">🤱 母乳</button>
+          <button class="feed-type-btn" onclick="startBottle()">🍼 ミルク</button>
+        </div>
+        <button class="cancel-small-btn" onclick="cancelFeedChoice()">キャンセル</button>
+      </div>
+
+      <!-- Breastfeed Timer Panel -->
+      <div id="bf-timer-panel" class="bf-timer-panel hidden">
+        <!-- Step 1: side selection -->
+        <div id="bf-side-select">
+          <p class="bf-timer-label">🤱 どちら？</p>
+          <div class="feed-type-btns">
+            <button class="feed-type-btn" onclick="startBfTimer('left')">◀ 左</button>
+            <button class="feed-type-btn" onclick="startBfTimer('right')">右 ▶</button>
+          </div>
+          <button class="cancel-small-btn" onclick="cancelBreastfeed()">キャンセル</button>
+        </div>
+        <!-- Step 2: timer -->
+        <div id="bf-timer-active" class="hidden">
+          <p class="bf-timer-label" id="bf-side-label">🤱 母乳タイマー</p>
+          <div class="bf-clock" id="bf-clock">00:00</div>
+          <div class="ml-actions">
+            <button onclick="cancelBreastfeed()">キャンセル</button>
+            <button class="ml-confirm-btn" onclick="stopBreastfeedTimer()">⏹ 終了して記録</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ML Input Panel -->
+      <div id="ml-panel" class="ml-panel hidden">
+        <p class="ml-label">🍼 ミルクの量（任意）</p>
+        <div class="ml-input-row">
+          <input type="number" id="ml-input" placeholder="例：120" min="0" max="500" inputmode="numeric" />
+          <span class="ml-unit">ml</span>
+        </div>
+        <div class="ml-actions">
+          <button onclick="cancelMlInput()">キャンセル</button>
+          <button class="ml-confirm-btn" onclick="confirmFeed()">記録する</button>
+        </div>
+      </div>
+
+      <!-- Memo Input Panel -->
+      <div id="memo-panel" class="memo-panel hidden">
+        <p class="ml-label">📝 メモを追加（任意）</p>
+        <textarea id="memo-input" placeholder="気になることや様子を記録..." rows="2"></textarea>
+        <div class="ml-actions">
+          <button onclick="cancelMemo()">スキップ</button>
+          <button class="ml-confirm-btn" onclick="confirmMemo()">保存する</button>
+        </div>
+      </div>
+
+      <div id="tracker-log">
+        <p class="empty-log">まだ記録がありません。上のボタンをタップして始めましょう。</p>
+      </div>
+
+      <div class="tracker-actions">
+        <button id="show-history-btn" onclick="showHistory()">📊 履歴・傾向</button>
+      </div>
+
+      <!-- Day summary -->
+      <div class="log-section-divider"></div>
+      <div id="day-summary"></div>
+    </div>
+
+    <!-- TAB: 成長記録 -->
+    <div id="tab-growth" class="tab-content hidden">
+      <div class="growth-inputs">
+        <div class="growth-input-group">
+          <label>体重</label>
+          <div class="growth-input-row">
+            <input type="number" id="weight-input" placeholder="例：5.2" step="0.1" inputmode="decimal" autocomplete="off" />
+            <span>kg</span>
+          </div>
+        </div>
+        <div class="growth-input-group">
+          <label>身長</label>
+          <div class="growth-input-row">
+            <input type="number" id="height-input" placeholder="例：58.0" step="0.1" inputmode="decimal" autocomplete="off" />
+            <span>cm</span>
+          </div>
+        </div>
+      </div>
+      <button class="primary-btn" onclick="saveGrowth()" style="margin-top:16px">記録する</button>
+
+      <div id="growth-chart-area" style="margin-top:24px">
+        <div class="growth-tabs">
+          <button class="growth-tab active" onclick="switchGrowthChart('weight', this)">体重</button>
+          <button class="growth-tab" onclick="switchGrowthChart('height', this)">身長</button>
+        </div>
+        <canvas id="growth-canvas" width="460" height="200"></canvas>
+        <p id="growth-empty" class="empty-log">まだ記録がありません。</p>
+      </div>
+      <div id="growth-log"></div>
+    </div>
+
+    <!-- TAB: マイルストーン -->
+    <div id="tab-milestones" class="tab-content hidden">
+      <p class="subtitle">できるようになったことを記録しましょう 🎉</p>
+      <div id="milestone-list"></div>
+    </div>
+
+    <!-- TAB: 予防接種 -->
+    <div id="tab-vaccine" class="tab-content hidden">
+      <p class="subtitle">日本の定期予防接種を管理します。接種済みをチェックして記録しましょう。</p>
+      <div id="vaccine-summary"></div>
+      <div id="vaccine-list"></div>
+      <button class="calendar-btn" id="vaccine-cal-btn" onclick="exportVaccinesToCalendar()" style="margin-top:16px">📅 ワクチンスケジュールをカレンダーに追加</button>
+      <p class="vaccine-disclaimer">※ 接種時期は目安です。かかりつけ医にご相談ください。</p>
+    </div>
+
+  </section>
+
+  <!-- HISTORY & TRENDS -->
+  <section id="history-section" class="card hidden">
+    <div class="section-header">
+      <h2>📊 履歴・傾向</h2>
+      <button id="close-history-btn">✕ 閉じる</button>
+    </div>
+
+    <!-- Period tabs -->
+    <div class="period-tabs">
+      <button class="period-tab active" data-period="week">直近7日</button>
+      <button class="period-tab" data-period="month">直近30日</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <!-- Comparison badge -->
+    <div id="comparison-badge" class="comparison-badge hidden"></div>
+
+<button class="pdf-subtle-btn" onclick="exportPDF()">📄 記録をPDFで出力する</button>
+  </section>
+
+  <!-- REMINDERS PANEL -->
+  <section id="reminders-section" class="card">
+    <h2>⏰ リマインダー</h2>
+    <p class="subtitle">授乳やお昼寝の時間をお知らせします。</p>
+    <div id="reminder-status">
+      <button id="enable-reminders-btn" onclick="enableReminders()">通知を有効にする</button>
+    </div>
+    <div id="active-reminders" class="hidden">
+      <p class="reminder-on">通知がオンになっています ✓</p>
+      <div id="next-reminder"></div>
+      <button onclick="disableReminders()">通知をオフにする</button>
+    </div>
+  </section>
+
+  <!-- PDF PRINT AREA (hidden on screen) -->
+  <div id="pdf-area" class="pdf-area hidden">
+    <h2>タイニールーティン 記録レポート</h2>
+    <p id="pdf-date"></p>
+    <div id="pdf-content"></div>
+  </div>
+
+  <!-- QUICK MEMO OVERLAY -->
+  <div id="quick-memo-overlay" class="quick-memo-overlay hidden">
+    <div class="quick-memo-backdrop" onclick="closeQuickMemo()"></div>
+    <div class="quick-memo-panel">
+      <div class="quick-memo-header">
+        <span id="quick-memo-label">📝 メモ</span>
+        <button onclick="closeQuickMemo()">✕</button>
+      </div>
+      <textarea id="quick-memo-input" placeholder="気になることや様子を記録..." rows="3"></textarea>
+      <div class="quick-memo-actions">
+        <button onclick="closeQuickMemo()">キャンセル</button>
+        <button class="quick-memo-save-btn" onclick="saveQuickMemo()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT ENTRY OVERLAY -->
+  <div id="edit-entry-overlay" class="edit-entry-overlay hidden">
+    <div class="edit-entry-panel">
+      <div class="edit-entry-header">
+        <h3>記録を編集</h3>
+        <button onclick="closeEntryEdit()">✕</button>
+      </div>
+      <div class="edit-entry-body">
+        <div class="edit-field">
+          <label>日付</label>
+          <input type="date" id="edit-date-input" />
+        </div>
+        <div class="edit-field">
+          <label>時刻</label>
+          <input type="time" id="edit-time-input" />
+        </div>
+        <div class="edit-field hidden" id="edit-ml-field">
+          <label>量 (ml)</label>
+          <input type="number" id="edit-ml-input" min="0" max="500" />
+        </div>
+        <div class="edit-field hidden" id="edit-temp-field">
+          <label>体温 (°C)</label>
+          <input type="number" id="edit-temp-input" min="34" max="42" step="0.1" inputmode="decimal" autocomplete="off" />
+        </div>
+        <div class="edit-field">
+          <label>メモ</label>
+          <input type="text" id="edit-memo-input" placeholder="メモ（任意）" />
+        </div>
+      </div>
+      <div class="edit-entry-actions">
+        <button onclick="closeEntryEdit()">キャンセル</button>
+        <button class="save-edit-btn" onclick="saveEntryEdit()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>スケジュールはジーナ式をベースにしています。常に赤ちゃんのサインを大切に。</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
